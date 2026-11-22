@@ -308,6 +308,44 @@ footer {
   line-height: 1.5;
 }
 
+@media print {
+
+  body {
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #output, #output * {
+    visibility: visible;
+  }
+
+  #output {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
+    margin: 0;
+    padding: 20px;
+  }
+
+  #output button {
+    display: none !important;
+  }
+
+  .trip-photo img {
+    max-height: 180px;
+  }
+
+  h2, h3 {
+    break-after: avoid;
+  }
+}
+
 </style>
 </head>
 
@@ -620,6 +658,37 @@ copyButton.onclick = async () => {
 };
 
 output.appendChild(copyButton);
+
+const downloadButton = document.createElement("button");
+
+downloadButton.className = "btn";
+downloadButton.textContent = "📄 Download Travel Plan";
+
+downloadButton.style.marginLeft = "10px";
+
+downloadButton.onclick = () => {
+  window.print();
+};
+
+output.appendChild(downloadButton);
+
+const resetButton = document.createElement("button");
+
+resetButton.className = "btn";
+resetButton.textContent = "🔄 Plan Another Trip";
+
+resetButton.style.marginLeft = "10px";
+
+resetButton.onclick = () => {
+  form.reset();
+  output.innerHTML = "";
+  output.style.display = "none";
+
+  window.location.hash = "planner";
+};
+
+output.appendChild(resetButton);
+
 
   } catch(error) {
     output.textContent = "Sorry! " + error.message;
