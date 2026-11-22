@@ -112,6 +112,10 @@ IMPORTANT RULES:
 10. Use simple, natural and understandable English.
 11. Use Indian Rupees throughout.
 12. Never claim to have checked live bookings or prices.
+Present the budget in a clear table.
+Show the estimated expense for each category.
+Clearly distinguish group expenses from per-person expenses.
+Make sure the total is mathematically consistent.
 
 Return clean Markdown with headings and bullet points.
 `;
