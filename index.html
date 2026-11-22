@@ -269,6 +269,45 @@ footer {
   border: none;
 }
 
+.destination-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+
+.destination-card {
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px #00000012;
+  transition: transform 0.3s;
+}
+
+.destination-card:hover {
+  transform: translateY(-6px);
+}
+
+.destination-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.destination-info {
+  padding: 18px;
+}
+
+.destination-info h3 {
+  color: #087f68;
+  margin-bottom: 8px;
+}
+
+.destination-info p {
+  color: #66756f;
+  line-height: 1.5;
+}
+
 </style>
 </head>
 
@@ -318,6 +357,53 @@ footer {
       <p>Choose your preferred areas or let AI
       recommend suitable destinations.</p>
     </div>
+  </div>
+</section>
+
+<section id="destinations">
+
+  <h2 class="section-title">
+    Explore Popular Destinations
+  </h2>
+
+  <div class="destination-grid">
+
+    <div class="destination-card">
+      <img src="https://images.unsplash.com/photo-1590050752117-23a9d7fc6c5b?w=700"
+           alt="Mysore Palace">
+      <div class="destination-info">
+        <h3>Mysore</h3>
+        <p>Palaces, heritage and culture.</p>
+      </div>
+    </div>
+
+    <div class="destination-card">
+      <img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=700"
+           alt="Coorg nature">
+      <div class="destination-info">
+        <h3>Coorg</h3>
+        <p>Coffee plantations and waterfalls.</p>
+      </div>
+    </div>
+
+    <div class="destination-card">
+      <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700"
+           alt="Mountain landscape">
+      <div class="destination-info">
+        <h3>Ooty</h3>
+        <p>Beautiful hills and scenic views.</p>
+      </div>
+    </div>
+
+    <div class="destination-card">
+      <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=700"
+           alt="Goa beach">
+      <div class="destination-info">
+        <h3>Goa</h3>
+        <p>Beaches, sightseeing and culture.</p>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -519,6 +605,21 @@ output.innerHTML = `
   </div>
   ${renderTravelPlan(data.result)}
 `;
+const copyButton = document.createElement("button");
+
+copyButton.className = "btn";
+copyButton.textContent = "📋 Copy My Travel Plan";
+
+copyButton.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(output.innerText);
+    copyButton.textContent = "✓ Plan Copied!";
+  } catch {
+    copyButton.textContent = "Unable to copy";
+  }
+};
+
+output.appendChild(copyButton);
 
   } catch(error) {
     output.textContent = "Sorry! " + error.message;
