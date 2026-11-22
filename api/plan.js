@@ -67,7 +67,7 @@ Clearly mention that costs are estimates.
 Return plain text with clear headings and bullet points.
 `;
 
-    const model = "gemini-3.8-flash";
+    const model = "gemini-3.5-flash-lite";
 
     
 const requestBody = {
@@ -82,9 +82,10 @@ const requestBody = {
   }
 };
 
+
 let response;
 
-for (let attempt = 0; attempt < 3; attempt++) {
+for (let attempt = 0; attempt < 4; attempt++) {
   response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
@@ -101,14 +102,18 @@ for (let attempt = 0; attempt < 3; attempt++) {
     break;
   }
 
-  if (attempt < 2) {
+  if (attempt < 3) {
+    const delay = 1000 * Math.pow(2, attempt);
+    const jitter = Math.random() * 500;
+
     await new Promise(resolve =>
-      setTimeout(resolve, 1500 * Math.pow(2, attempt))
+      setTimeout(resolve, delay + jitter)
     );
   }
 }
 
 const data = await response.json();
+
 
 
     if (!response.ok) {
