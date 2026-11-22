@@ -208,6 +208,67 @@ footer {
     padding: 22px;
   }
 }
+
+#output {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #33443e;
+}
+
+#output h2 {
+  color: #087f68;
+  border-bottom: 2px solid #e1eee9;
+  padding-bottom: 10px;
+  margin-top: 28px;
+}
+
+#output p {
+  margin: 10px 0;
+}
+
+#output ul {
+  padding-left: 25px;
+  margin: 12px 0;
+}
+
+#output li {
+  margin-bottom: 9px;
+}
+
+#output strong {
+  color: #087f68;
+}
+
+#output hr {
+  border: 0;
+  border-top: 1px solid #e1eee9;
+  margin: 22px 0;
+}
+
+.trip-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.trip-photo img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  display: block;
+}
+
+.trip-photo div {
+  padding: 15px;
+  background: #eaf5f0;
+}
+
+.trip-photo h2 {
+  margin: 5px 0;
+  border: none;
+}
+
 </style>
 </head>
 
@@ -341,6 +402,72 @@ footer {
 const form = document.getElementById("tripForm");
 const output = document.getElementById("output");
 const button = document.getElementById("generate");
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function renderTravelPlan(markdown) {
+  const lines = escapeHTML(markdown).split(/\r?\n/);
+  let html = "";
+  let inList = false;
+
+  for (const line of lines) {
+    const text = line.trim();
+
+    if (!text) {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      continue;
+    }
+
+    const content = text.replace(
+      /\*\*(.*?)\*\*/g,
+      "<strong>$1</strong>"
+    );
+
+    if (text === "---") {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      html += "<hr>";
+    }
+    else if (/^#{1,3}\s/.test(text)) {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      const heading = content.replace(/^#{1,3}\s*/, "");
+      html += `<h2>${heading}</h2>`;
+    }
+    else if (/^[-*]\s/.test(text)) {
+      if (!inList) {
+        html += "<ul>";
+        inList = true;
+      }
+      html += `<li>${content.replace(/^[-*]\s*/, "")}</li>`;
+    }
+    else {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      html += `<p>${content}</p>`;
+    }
+  }
+
+  if (inList) html += "</ul>";
+
+  return html;
+}
 
 form.addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -375,7 +502,23 @@ form.addEventListener("submit", async function(e) {
       throw new Error(data.error || "Unable to generate your plan.");
     }
 
-    output.textContent = data.result;
+    const destinationName =
+  details.destination || "Recommended Destinations";
+
+output.innerHTML = `
+  <div class="trip-photo">
+    <img
+      src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200"
+      alt="Scenic travel destination"
+    >
+    <div>
+      <small>YOUR PERSONAL AI TRAVEL PLAN</small>
+      <h2>${escapeHTML(destinationName)}</h2>
+      <p>Discover your next adventure with TravelMate AI.</p>
+    </div>
+  </div>
+  ${renderTravelPlan(data.result)}
+`;
 
   } catch(error) {
     output.textContent = "Sorry! " + error.message;
