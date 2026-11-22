@@ -69,36 +69,61 @@ Return plain text with clear headings and bullet points.
 
     const model = "gemini-3.8-flash";
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }]
-            }
-          ],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 3000
-          }
-        })
-      }
-    );
+    
+const requestBody = {
+  contents: [
+    {
+      parts: [{ text: prompt }]
+    }
+  ],
+  generationConfig: {
+    temperature: 0.7,
+    maxOutputTokens: 3000
+  }
+};
 
-    const data = await response.json();
+let response;
+
+for (let attempt = 0; attempt < 3; attempt++) {
+  response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY
+      },
+      body: JSON.stringify(requestBody)
+    }
+  );
+
+  if (response.status !== 503) {
+    break;
+  }
+
+  if (attempt < 2) {
+    await new Promise(resolve =>
+      setTimeout(resolve, 1500 * Math.pow(2, attempt))
+    );
+  }
+}
+
+const data = await response.json();
+
 
     if (!response.ok) {
-      console.error("Gemini error:", data);
-      return res.status(502).json({
-        error: "AI service error. Please try again."
-      });
-    }
+  console.error("Gemini error:", data);
+
+  if (response.status === 503) {
+    return res.status(503).json({
+      error: "Our AI service is currently busy. Please try again in a minute."
+    });
+  }
+
+  return res.status(502).json({
+    error: "Unable to generate your travel plan. Please try again."
+  });
+}
 
     const result = data.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
